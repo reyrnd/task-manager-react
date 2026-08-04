@@ -1,37 +1,34 @@
 import { useState, useEffect } from "react";
 
-const TaskForm = ({ addTask, closeModal, isModalOpen }) => {
+const emptyForm = {
+    title: '',
+    description: '',
+    priority: 'medium',
+    due_date: '',
+    status: 'todo',
+};
+
+const TaskForm = ({ onSubmit, closeModal, isModalOpen, editingTask }) => {
+    const [form, setForm] = useState(emptyForm);
+    const todayStr = new Date().toISOString().split('T')[0];
+
     useEffect(() => {
         if (!isModalOpen) {
-            resetForm();
+            setForm(emptyForm);
+        } else if (editingTask) {
+            setForm({
+                title: editingTask.title,
+                description: editingTask.description,
+                priority: editingTask.priority,
+                due_date: editingTask.due_date.split('T')[0],
+                status: editingTask.status,
+            });
         }
-    }, [isModalOpen]);
-
-    const [form, setForm] = useState({
-        title: '',
-        description: '',
-        priority: 'medium',
-        due_date: '',
-        status: 'todo',
-    });
+    }, [isModalOpen, editingTask]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
         setForm({ ...form, [name]: value });
-    }
-
-    const resetForm = () => {
-        setForm({
-            title: '',
-            description: '',
-            priority: 'medium',
-            due_date: '',
-            status: 'todo',
-        });
-    }
-
-    const handleCancel = () => {
-        closeModal();
     }
 
     const handleSubmit = (e) => {
@@ -39,11 +36,8 @@ const TaskForm = ({ addTask, closeModal, isModalOpen }) => {
 
         if (!form.title || !form.description || !form.due_date) return;
 
-        addTask({ ...form });
-        closeModal();
+        onSubmit(form);
     }
-
-    const todayStr = new Date().toISOString().split('T')[0];
 
     return (
         <form id="task-form" className="task-form" onSubmit={handleSubmit}>
@@ -89,7 +83,7 @@ const TaskForm = ({ addTask, closeModal, isModalOpen }) => {
 
                 <div className="form-group">
                     <label htmlFor="input-due" className="form-label">Due Date</label>
-                    <input type="date" id="input-due" name="due_date" className="form-input" value={form.due_date} onChange={handleChange} required min={todayStr} />
+                    <input type="date" id="input-due" name="due_date" className="form-input" value={form.due_date} onChange={handleChange} min={todayStr} required />
                 </div>
             </div>
 
@@ -103,8 +97,8 @@ const TaskForm = ({ addTask, closeModal, isModalOpen }) => {
             </div>
 
             <div className="form-actions">
-                <button type="button" id="btn-cancel" className="btn-secondary" onClick={handleCancel}>Cancel</button>
-                <button type="submit" className="btn-primary">Add Task</button>
+                <button type="button" id="btn-cancel" className="btn-secondary" onClick={closeModal}>Cancel</button>
+                <button type="submit" className="btn-primary">{editingTask ? 'Save Changes' : 'Add Task'}</button>
             </div>
 
         </form>

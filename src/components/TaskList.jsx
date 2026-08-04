@@ -1,11 +1,17 @@
 import TaskCard from "./TaskCard";
 
-const TaskList = ({ tasks, onDelete, onDone, filteredTasks, isLoading }) => {
+const TaskList = ({ tasks, filteredTasks, isLoading, onDelete, onEdit, onStatusChange }) => {
     return (
         <section className="task-section">
-            <div id="task-list" className="task-list">
+            <div id="task-list" className="task-list p-5">
                 {filteredTasks.map((task) => (
-                    <TaskCard key={task.id} {...task} onDelete={onDelete} onDone={onDone} />
+                    <TaskCard 
+                        key={task.id} 
+                        {...task} 
+                        onDelete={onDelete} 
+                        onEdit={onEdit} 
+                        onStatusChange={onStatusChange} 
+                    />
                 ))}
             </div>
             {tasks.length === 0 && !isLoading && (
@@ -15,11 +21,11 @@ const TaskList = ({ tasks, onDelete, onDone, filteredTasks, isLoading }) => {
             )}
             {tasks.length > 0 && filteredTasks.length === 0 && !isLoading && (
                 <div id="empty-state-no-match" className="empty-state">
-                    <p>Tidak ada task yang sesuai dengan filter.</p>
+                    <p>Tidak ada task yang sesuai filter.</p>
                 </div>
             )}
             {isLoading && (
-                <div id="empty-state-no-match" className="empty-state">
+                <div id="empty-state-loading" className="empty-state">
                     <p>Loading...</p>
                 </div>
             )}
