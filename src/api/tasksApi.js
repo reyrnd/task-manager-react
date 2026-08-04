@@ -1,55 +1,69 @@
 const BASE_URL = `${import.meta.env.VITE_API_URL}/tasks`;
 
-export const fetchTasks = async () => {
-    const response = await fetch(BASE_URL);
-    if (!response.ok) {
-        throw new Error('Failed to fetch tasks');
-    }
-    return response.json();
-};
+const getAuthHeaders = () => ({
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+});
 
-export const fetchTaskById = async (id) => {
-    const response = await fetch(`${BASE_URL}/${id}`);
-    if (!response.ok) {
-        throw new Error('Failed to fetch task');
+const handleResponse = (response) => {
+    if (response.status === 401 || response.status === 403) {
+        const error = new Error('Unauthorized');
+        error.isAuthError = true;
+        throw error;
     }
-    return response.json();
+    if (!response.ok) {
+        throw new Error('Failed request to fetch tasks');
+    }
+    return response.status === 204 ? null : response.json();
+}
+
+export const fetchTasks = async () => {
+    const response = await fetch(BASE_URL, {
+        headers: getAuthHeaders()
+    });
+    return handleResponse(response);
 };
 
 export const createTaskApi = async (data) => {
     const response = await fetch(BASE_URL, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify(data),
     });
-    if (!response.ok) {
-        throw new Error('Failed to create task');
-    }
-    return response.json();
+    return handleResponse(response);
 };
 
 export const updateTaskStatusApi = async (id, status) => {
     const response = await fetch(`${BASE_URL}/${id}`, {
         method: 'PATCH',
-        headers: {
-            'Content-Type': 'application/json',
-        },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ status }),
     });
-    if (!response.ok) {
-        throw new Error('Failed to update task');
-    }
-    return response.json();
+    return handleResponse(response);
+};
+
+export const updateTaskApi = async (id, data) => {
+    const response = await fetch(`${BASE_URL}/${id}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(data),
+    });
+    return handleResponse(response);
 };
 
 export const deleteTaskApi = async (id) => {
     const response = await fetch(`${BASE_URL}/${id}`, {
         method: 'DELETE',
+        headers: getAuthHeaders()
     });
-    if (!response.ok) {
-        throw new Error('Failed to delete task');
-    }
-    return response.json();
+    return handleResponse(response);
+};
+
+export const parseTasksApi = async (text) => {
+    const response = await fetch(`${BASE_URL}/parse`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ text }),
+    });
+    return handleResponse(response);
 };
