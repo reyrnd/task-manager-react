@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { loginApi } from "../api/authApi";
-import { GooeyToaster, gooeyToast } from 'goey-toast';
+import { loginApi } from "@/api/authApi";
+import { notify } from "@/utils/notify";
+import { useNavigate, Link } from "react-router-dom";
 
-const LoginForm = ({ onLoginSuccess, onRegister, onError }) => {
+const LoginPage = () => {
+    const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -11,16 +13,16 @@ const LoginForm = ({ onLoginSuccess, onRegister, onError }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!email || !password) {
-            onError('Email dan password tidak boleh kosong.');
+            notify.error('Email dan password tidak boleh kosong.');
             return;
         }
         setIsLoading(true);
         try {
             const { token } = await loginApi(email, password);
             localStorage.setItem('token', token);
-            onLoginSuccess(token);
+            navigate('/tasks', { replace: true });
         } catch (err) {
-            onError('Email atau password salah. Coba lagi.');
+            notify.error('Email atau password salah. Coba lagi.');
         } finally {
             setIsLoading(false);
         }
@@ -28,7 +30,6 @@ const LoginForm = ({ onLoginSuccess, onRegister, onError }) => {
 
     return (
         <div className="login-wrapper">
-            <GooeyToaster position="top-right" />
             <div className="login-card">
                 {/* Icon */}
                 <div className="login-icon-wrapper">
@@ -101,7 +102,7 @@ const LoginForm = ({ onLoginSuccess, onRegister, onError }) => {
                         disabled={isLoading}
                     >
                         {isLoading ? (
-                            <span className="login-spinner" aria-hidden="true" />
+                            <span className="loading-spinner" aria-hidden="true" />
                         ) : null}
                         {isLoading ? 'Memverifikasi…' : 'Masuk'}
                     </button>
@@ -109,13 +110,13 @@ const LoginForm = ({ onLoginSuccess, onRegister, onError }) => {
 
                 <div className="login-footer">
                     <p className="login-footer-text">Belum punya akun?</p>
-                    <button type="button" className="login-footer-btn" onClick={onRegister}>
-                        Daftar
-                    </button>
+                    <Link to="/register" className="login-footer-btn">
+                        Daftar di sini
+                    </Link>
                 </div>
             </div>
         </div>
     );
 };
 
-export default LoginForm;
+export default LoginPage;

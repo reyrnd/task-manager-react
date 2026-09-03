@@ -1,16 +1,17 @@
 import TaskCard from "./TaskCard";
 
-const TaskList = ({ tasks, filteredTasks, isLoading, onDelete, onEdit, onStatusChange }) => {
+const TaskList = ({ tasks, filteredTasks, isLoading, onDelete, onEdit, onStatusChange, onViewDetail }) => {
     return (
         <section className="task-section">
             <div id="task-list" className="task-list p-5">
                 {filteredTasks.map((task) => (
-                    <TaskCard 
-                        key={task.id} 
-                        {...task} 
-                        onDelete={onDelete} 
-                        onEdit={onEdit} 
-                        onStatusChange={onStatusChange} 
+                    <TaskCard
+                        key={task.id}
+                        {...task}
+                        onDelete={onDelete}
+                        onEdit={onEdit}
+                        onStatusChange={onStatusChange}
+                        onViewDetail={onViewDetail}
                     />
                 ))}
             </div>
@@ -25,7 +26,7 @@ const TaskList = ({ tasks, filteredTasks, isLoading, onDelete, onEdit, onStatusC
                 </div>
             )}
             {isLoading && (
-                <div id="empty-state-loading" className="empty-state">
+                <div id="empty-state-loading" className="loading-state">
                     <p>Loading...</p>
                 </div>
             )}

@@ -11,6 +11,7 @@ const handleResponse = (response) => {
         error.isAuthError = true;
         throw error;
     }
+    
     if (!response.ok) {
         throw new Error('Failed request to fetch tasks');
     }
@@ -58,6 +59,21 @@ export const deleteTaskApi = async (id) => {
     });
     return handleResponse(response);
 };
+
+export const fetchArchivedTasks = async () => {
+    const response = await fetch(`${BASE_URL}/archived`, {
+        headers: getAuthHeaders()
+    });
+    return handleResponse(response);
+};
+
+export const restoreTaskApi = async (id) => {
+    const response = await fetch(`${BASE_URL}/${id}/restore`, {
+        method: 'PATCH',
+        headers: getAuthHeaders()
+    });
+    return handleResponse(response);
+}
 
 export const parseTasksApi = async (text) => {
     const response = await fetch(`${BASE_URL}/parse`, {

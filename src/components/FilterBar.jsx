@@ -1,13 +1,21 @@
+import CustomSelect from "./CustomSelect";
+
 const FilterBar = ({ filter, onFilterChange }) => {
   return (
     <div className="filter-bar">
       <label htmlFor="filter-status" className="filter-label">Filter:</label>
-      <select id="filter-status" className="filter-select" value={filter} onChange={onFilterChange}>
-        <option value="all">All</option>
-        <option value="todo">To Do</option>
-        <option value="inprogress">In Progress</option>
-        <option value="done">Done</option>
-      </select>
+      <CustomSelect
+        value={filter}
+        onChange={onFilterChange}
+        options={[
+          { value: 'all', label: 'All' },
+          { value: 'active', label: 'Active' },
+          { value: 'todo', label: 'To Do' },
+          { value: 'inprogress', label: 'In Progress' },
+          { value: 'done', label: 'Done' },
+          { value: 'overdue', label: 'Overdue' },
+        ]}
+      />
     </div>
   );
 }

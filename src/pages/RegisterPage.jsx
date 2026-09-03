@@ -1,8 +1,10 @@
-import { registerApi } from "../api/authApi";
+import { registerApi } from "@/api/authApi";
 import { useState } from "react";
-import { GooeyToaster, gooeyToast } from 'goey-toast';
+import { notify } from "@/utils/notify";
+import { useNavigate, Link } from "react-router-dom";
 
-const RegisterForm = ({ onLogin }) => {
+const RegisterPage = () => {
+    const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -13,22 +15,18 @@ const RegisterForm = ({ onLogin }) => {
     const handleRegister = async (e) => {
         e.preventDefault();
 
-        if(!email || !username || !password){
-            gooeyToast.error('all fields is required', {
-                showTimestamp: false,
-            });
+        if (!email || !username || !password) {
+            notify.error('all fields is required');
             return;
         }
 
         try {
             setIsLoading(true);
             await registerApi(email, username, password);
-            gooeyToast.success('Registrasi berhasil! Silahkan login.', {
-                showTimestamp: false,
-            });
-            window.location.href = '/login';
+            notify.success('Registrasi berhasil! Silahkan login.');
+            navigate('/login');
         } catch (error) {
-            setError(error.message);
+            notify.error(error.message);
         } finally {
             setIsLoading(false);
         }
@@ -36,7 +34,7 @@ const RegisterForm = ({ onLogin }) => {
 
     return (
         <div className="login-wrapper">
-            <GooeyToaster position="top-right" />
+            {/* <GooeyToaster position="top-right" /> */}
             <div className="login-card">
                 {/* Icon */}
                 <div className="login-icon-wrapper">
@@ -125,11 +123,11 @@ const RegisterForm = ({ onLogin }) => {
 
                     <button
                         type="submit"
-                        className="btn-primary register-btn"
+                        className={`btn-primary register-btn${isLoading ? ' register-btn--loading' : ''}`}
                         disabled={isLoading}
                     >
                         {isLoading ? (
-                            <span className="login-spinner" aria-hidden="true" />
+                            <span className="loading-spinner" aria-hidden="true" />
                         ) : null}
                         {isLoading ? 'Mendaftar...' : 'Daftar'}
                     </button>
@@ -137,13 +135,13 @@ const RegisterForm = ({ onLogin }) => {
 
                 <div className="register-footer">
                     <p className="register-footer-text">Sudah punya akun?</p>
-                    <button type="button" className="register-footer-btn" onClick={onLogin}>
+                    <Link to="/login" className="register-footer-btn">
                         Login
-                    </button>
+                    </Link>
                 </div>
             </div>
         </div>
     );
 };
 
-export default RegisterForm;
+export default RegisterPage;
